@@ -1,0 +1,475 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: RESTful API for a Book Library — ASP.NET Core style REST API project
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: books
+    description: Book resource operations
+  - name: authors
+    description: Author resource operations
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+
+  /books:
+    get:
+      operationId: listBooks
+      tags: [books]
+      summary: List all books
+      description: Returns a paginated list of all books in the library
+      parameters:
+        - name: search
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Search by title or author name
+        - name: genre
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Filter by genre
+      responses:
+        "200":
+          description: List of books
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BookList"
+    post:
+      operationId: createBook
+      tags: [books]
+      summary: Create a new book
+      description: Adds a new book to the library catalog
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBookBody"
+      responses:
+        "201":
+          description: Book created successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Book"
+        "400":
+          description: Invalid request body
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /books/{id}:
+    get:
+      operationId: getBook
+      tags: [books]
+      summary: Get a book by ID
+      description: Returns a single book by its unique identifier
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Book found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Book"
+        "404":
+          description: Book not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    put:
+      operationId: updateBook
+      tags: [books]
+      summary: Update a book
+      description: Updates all fields of an existing book (full update)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateBookBody"
+      responses:
+        "200":
+          description: Book updated successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Book"
+        "400":
+          description: Invalid request body
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "404":
+          description: Book not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteBook
+      tags: [books]
+      summary: Delete a book
+      description: Permanently removes a book from the library catalog
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Book deleted successfully
+        "404":
+          description: Book not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /authors:
+    get:
+      operationId: listAuthors
+      tags: [authors]
+      summary: List all authors
+      description: Returns a list of all authors in the library
+      responses:
+        "200":
+          description: List of authors
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthorList"
+    post:
+      operationId: createAuthor
+      tags: [authors]
+      summary: Create a new author
+      description: Adds a new author to the library
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateAuthorBody"
+      responses:
+        "201":
+          description: Author created successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Author"
+        "400":
+          description: Invalid request body
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /authors/{id}:
+    get:
+      operationId: getAuthor
+      tags: [authors]
+      summary: Get an author by ID
+      description: Returns a single author with their books
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Author found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Author"
+        "404":
+          description: Author not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    put:
+      operationId: updateAuthor
+      tags: [authors]
+      summary: Update an author
+      description: Updates all fields of an existing author
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateAuthorBody"
+      responses:
+        "200":
+          description: Author updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Author"
+        "404":
+          description: Author not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteAuthor
+      tags: [authors]
+      summary: Delete an author
+      description: Removes an author from the library
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Author deleted
+        "404":
+          description: Author not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /books/stats:
+    get:
+      operationId: getBookStats
+      tags: [books]
+      summary: Get book statistics
+      description: Returns aggregate stats about the library collection
+      responses:
+        "200":
+          description: Library statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BookStats"
+
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error
+
+    Book:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        genre:
+          type: string
+        isbn:
+          type: string
+        publishedYear:
+          type: ["integer", "null"]
+        description:
+          type: ["string", "null"]
+        authorId:
+          type: integer
+        authorName:
+          type: string
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required:
+        - id
+        - title
+        - genre
+        - isbn
+        - publishedYear
+        - description
+        - authorId
+        - authorName
+        - createdAt
+        - updatedAt
+
+    BookList:
+      type: array
+      items:
+        $ref: "#/components/schemas/Book"
+
+    CreateBookBody:
+      type: object
+      properties:
+        title:
+          type: string
+        genre:
+          type: string
+        isbn:
+          type: string
+        publishedYear:
+          type: ["integer", "null"]
+        description:
+          type: ["string", "null"]
+        authorId:
+          type: integer
+      required:
+        - title
+        - genre
+        - isbn
+        - authorId
+
+    UpdateBookBody:
+      type: object
+      properties:
+        title:
+          type: string
+        genre:
+          type: string
+        isbn:
+          type: string
+        publishedYear:
+          type: ["integer", "null"]
+        description:
+          type: ["string", "null"]
+        authorId:
+          type: integer
+      required:
+        - title
+        - genre
+        - isbn
+        - authorId
+
+    Author:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        nationality:
+          type: ["string", "null"]
+        bio:
+          type: ["string", "null"]
+        bookCount:
+          type: integer
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required:
+        - id
+        - name
+        - nationality
+        - bio
+        - bookCount
+        - createdAt
+        - updatedAt
+
+    AuthorList:
+      type: array
+      items:
+        $ref: "#/components/schemas/Author"
+
+    CreateAuthorBody:
+      type: object
+      properties:
+        name:
+          type: string
+        nationality:
+          type: ["string", "null"]
+        bio:
+          type: ["string", "null"]
+      required:
+        - name
+
+    UpdateAuthorBody:
+      type: object
+      properties:
+        name:
+          type: string
+        nationality:
+          type: ["string", "null"]
+        bio:
+          type: ["string", "null"]
+      required:
+        - name
+
+    BookStats:
+      type: object
+      properties:
+        totalBooks:
+          type: integer
+        totalAuthors:
+          type: integer
+        genres:
+          type: array
+          items:
+            type: object
+            properties:
+              genre:
+                type: string
+              count:
+                type: integer
+            required:
+              - genre
+              - count
+        recentlyAdded:
+          type: array
+          items:
+            $ref: "#/components/schemas/Book"
+      required:
+        - totalBooks
+        - totalAuthors
+        - genres
+        - recentlyAdded
